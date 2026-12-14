@@ -2,8 +2,9 @@ name: Build And Upload Extension Zip Via Artifact
 
 on:
   push:
-    branches: [ main, dev ]
+    branches: [ main, dev, custom ]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -20,7 +21,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile --prefer-offline
 
-      - run: pnpm build
+      - name: Build Chrome bundle
+        run: pnpm build
 
       - name: Verify bundled license notices and removed upstream images
         shell: bash
@@ -41,7 +43,18 @@ jobs:
             echo "::error::Upstream Cover images must not be shipped in dist/"
             exit 1
           fi
+          mkdir -p artifacts
+          (cd dist && zip -qr ../artifacts/mcp-superassistant-g-chrome.zip .)
+
+      - name: Build Firefox MV2 bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm build:firefox
+          (cd dist && zip -qr ../artifacts/mcp-superassistant-g-firefox.zip .)
+          cp artifacts/mcp-superassistant-g-firefox.zip artifacts/mcp-superassistant-g-firefox.xpi
 
       - uses: actions/upload-artifact@v4
         with:
-          path: dist/*
+          name: extension-bundles
+          path: artifacts/*

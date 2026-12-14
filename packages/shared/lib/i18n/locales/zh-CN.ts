@@ -327,6 +327,7 @@ export const zhCN: Record<MessageKey, string> = {
   'options.pageCaptureDesc': '通过快捷键将当前页面发送到AI对话。',
   'options.shortcutLabel': '快捷键',
   'options.shortcutNotSet': '未设置',
+  'options.firefoxShortcutHint': '请在Firefox中打开about:addons，点击右上角齿轮选择“管理扩展快捷键”进行修改。',
   'options.sendToLabel': '发送到',
   'options.openExistingTab': '优先使用已打开的标签页',
   'options.openNewTab': '总是打开新标签页',

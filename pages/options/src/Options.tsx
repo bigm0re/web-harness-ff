@@ -137,7 +137,9 @@ const OptionsInner = () => {
   };
 
   /* --- Capture shortcut --- */
+  const isFirefox = typeof navigator !== 'undefined' && /Firefox\//i.test(navigator.userAgent);
   const [shortcut, setShortcut] = useState<string | null>(null);
+  const [shortcutHint, setShortcutHint] = useState('');
   useEffect(() => {
     chrome.commands.getAll().then(cmds => setShortcut(cmds.find(c => c.name === 'capture-page')?.shortcut || ''));
   }, []);
@@ -342,16 +344,25 @@ const OptionsInner = () => {
         {/* 3. Page capture */}
         <Card title={t('options.pageCaptureTitle')} description={t('options.pageCaptureDesc')}>
           <Field label={t('options.shortcutLabel')}>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <kbd className="rounded-md border border-neutral-300 bg-neutral-100 px-2.5 py-1 font-mono text-xs text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                 {shortcut === null ? '…' : shortcut || t('options.shortcutNotSet')}
               </kbd>
               <button
                 type="button"
                 className={buttonClass}
-                onClick={() => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })}>
+                onClick={() => {
+                  if (isFirefox) {
+                    setShortcutHint(t('options.firefoxShortcutHint'));
+                  } else {
+                    void chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+                  }
+                }}>
                 {t('common.change')}
               </button>
+              {shortcutHint ? (
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">{shortcutHint}</span>
+              ) : null}
             </div>
           </Field>
 

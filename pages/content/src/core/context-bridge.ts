@@ -276,7 +276,8 @@ class ContextBridge {
 
       // Forward to registered listeners
       const listeners = this.messageListeners.get(contextMessage.type);
-      if (listeners && listeners.length > 0) {
+      const hasListeners = Boolean(listeners && listeners.length > 0);
+      if (hasListeners && listeners) {
         listeners.forEach(listener => {
           try {
             listener(contextMessage);
@@ -284,6 +285,12 @@ class ContextBridge {
             logger.error('[ContextBridge] Error in message listener:', error);
           }
         });
+      }
+
+      // Only acknowledge messages that have registered ContextBridge listeners so other
+      // runtime.onMessage listeners (especially in Firefox) can respond to their own messages.
+      if (!hasListeners) {
+        return false;
       }
 
       // Send acknowledgment for fire-and-forget messages

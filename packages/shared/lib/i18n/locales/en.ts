@@ -326,6 +326,7 @@ export const en = {
   'options.pageCaptureDesc': 'Send the page you are on to an AI chat with a keyboard shortcut.',
   'options.shortcutLabel': 'Shortcut',
   'options.shortcutNotSet': 'Not set',
+  'options.firefoxShortcutHint': 'Open about:addons → gear icon → Manage Extension Shortcuts to change this in Firefox.',
   'options.sendToLabel': 'Send to',
   'options.openExistingTab': 'Use an open tab if there is one',
   'options.openNewTab': 'Always open a new tab',

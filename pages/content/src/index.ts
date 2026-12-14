@@ -476,8 +476,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true; // Async response
   }
 
-  // Always return true if you want to use sendResponse asynchronously
-  return true;
+  // Do not keep channel open for unhandled messages (required for Firefox WebExtensions compatibility)
+  return false;
 });
 
 // Handle page unload to clean up resources (Session 10)
