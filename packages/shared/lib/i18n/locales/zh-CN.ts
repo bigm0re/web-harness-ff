@@ -352,7 +352,7 @@ export const zhCN: Record<MessageKey, string> = {
   'options.aboutLoading': '正在读取…',
   'options.aboutLoadError': '无法读取{file}，请重试。',
   'options.aboutNote':
-    'MCP SuperAssistant G v{version}基于GPL-3.0-or-later自由软件许可发布，并包含Saurabh Patel的MCP SuperAssistant中以MIT许可授权的代码。完整文本随扩展一并打包。',
+    'web-harness-ff v{version}基于GPL-3.0-or-later自由软件许可发布，并包含Saurabh Patel的MCP SuperAssistant中以MIT许可授权的代码。完整文本随扩展一并打包。',
 
   'grant.title': '允许浏览器访问',
   'grant.allowed': '已允许访问，你可以关闭此窗口。',

@@ -36,7 +36,7 @@ test('Firefox builds keep a valid project-owned gecko id without the upstream ad
   const settings = buildBrowserSpecificSettings(true);
   const gecko = settings.browser_specific_settings?.gecko;
   assert.ok(gecko, 'gecko settings must be present for Firefox builds');
-  assert.equal(gecko.id, 'mcp-superassistant-g@andrewngcanton-gif.github.io');
+  assert.equal(gecko.id, 'web-harness-ff@bigm0re.github.io');
   assert.equal(gecko.strict_min_version, '109.0');
   assert.match(gecko.id, /^[^@\s]+@[^@\s]+$/);
   assert.deepEqual(gecko.data_collection_permissions.required, ['none']);

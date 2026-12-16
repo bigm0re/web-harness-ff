@@ -61,7 +61,7 @@ export function buildBrowserSpecificSettings(isFirefox: boolean) {
     browser_specific_settings: {
       gecko: {
         // Project-owned add-on ID; never the upstream mcpsuperassistant.ai address.
-        id: 'mcp-superassistant-g@andrewngcanton-gif.github.io',
+        id: 'web-harness-ff@bigm0re.github.io',
         strict_min_version: '109.0',
         // Firefox 140+ built-in consent; telemetry.ts honours it.
         data_collection_permissions: { required: ['none'], optional: ['technicalAndInteraction'] },
@@ -90,13 +90,13 @@ const hasGa = hasGaConfigured(readEnv);
 const manifest = {
   manifest_version: 3,
   default_locale: 'en',
-  name: 'MCP SuperAssistant G',
+  name: 'web-harness-ff',
   // Chrome builds omit this block entirely; Firefox builds keep the project-owned add-on ID and
   // the data-collection consent declaration.
   ...buildBrowserSpecificSettings(isFirefoxBuild),
   version: packageJson.version,
   version_name: `v${packageJson.version}`,
-  description: 'MCP SuperAssistant G',
+  description: 'web-harness-ff',
   host_permissions: buildHostPermissions(hasGa),
 
   permissions: ['storage', 'clipboardWrite', 'tabs', 'scripting', 'activeTab', 'alarms'],

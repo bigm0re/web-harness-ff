@@ -352,7 +352,7 @@ export const en = {
   'options.aboutLoading': 'Loading…',
   'options.aboutLoadError': 'Could not read {file}. Try again.',
   'options.aboutNote':
-    'MCP SuperAssistant G v{version} is free software under GPL-3.0-or-later and includes code from MCP SuperAssistant by Saurabh Patel under the MIT license. Full texts are bundled with the extension.',
+    'web-harness-ff v{version} is free software under GPL-3.0-or-later and includes code from MCP SuperAssistant by Saurabh Patel under the MIT license. Full texts are bundled with the extension.',
 
   'grant.title': 'Allow browser access',
   'grant.allowed': 'Access allowed. You can close this window.',

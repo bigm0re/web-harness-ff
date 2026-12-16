@@ -92,9 +92,9 @@ test('generated bundle copies the root licenses and bundles notices', () => {
     assert.match(out.license, /GNU GENERAL PUBLIC LICENSE/, 'LICENSE must contain the full GPL text');
     assert.match(out.license, /Version 3, 29 June 2007/, 'LICENSE must be GPL-3.0');
 
-    assert.ok(out.notices.includes(`MCP SuperAssistant G v${version}`));
-    assert.ok(out.notices.includes(`https://github.com/andrewngcanton-gif/MCP-SuperAssistant-G/tree/v${version}`));
-    assert.ok(out.notices.includes(`https://github.com/andrewngcanton-gif/MCP-SuperAssistant-G/blob/v${version}/BUILD_FROM_SOURCE.md`));
+    assert.ok(out.notices.includes(`web-harness-ff v${version}`));
+    assert.ok(out.notices.includes(`https://github.com/bigm0re/web-harness-ff/tree/v${version}`));
+    assert.ok(out.notices.includes(`https://github.com/bigm0re/web-harness-ff/blob/v${version}/BUILD_FROM_SOURCE.md`));
     assert.ok(out.notices.includes('Saurabh Patel'));
     assert.ok(out.notices.includes('MPL-2.0'));
     assert.ok(out.notices.includes('https://github.com/mozilla/webextension-polyfill/tree/0.12.0'));

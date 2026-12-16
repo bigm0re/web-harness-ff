@@ -44,15 +44,15 @@ jobs:
             exit 1
           fi
           mkdir -p artifacts
-          (cd dist && zip -qr ../artifacts/mcp-superassistant-g-chrome.zip .)
+          (cd dist && zip -qr ../artifacts/web-harness-ff-chrome.zip .)
 
       - name: Build Firefox MV2 bundle
         shell: bash
         run: |
           set -euo pipefail
           pnpm build:firefox
-          (cd dist && zip -qr ../artifacts/mcp-superassistant-g-firefox.zip .)
-          cp artifacts/mcp-superassistant-g-firefox.zip artifacts/mcp-superassistant-g-firefox.xpi
+          (cd dist && zip -qr ../artifacts/web-harness-ff-firefox.zip .)
+          cp artifacts/web-harness-ff-firefox.zip artifacts/web-harness-ff-firefox.xpi
 
       - uses: actions/upload-artifact@v4
         with:

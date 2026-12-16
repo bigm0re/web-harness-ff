@@ -200,7 +200,7 @@ const OptionsInner = () => {
           <div className="flex items-center gap-3">
             <img src="/icon.svg" alt="" className="h-8 w-8" />
             <div>
-              <h1 className="text-lg font-semibold">MCP SuperAssistant G</h1>
+              <h1 className="text-lg font-semibold">web-harness-ff</h1>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">{t('options.subtitle', { version })}</p>
             </div>
           </div>

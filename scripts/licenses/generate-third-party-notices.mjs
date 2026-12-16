@@ -40,7 +40,7 @@ if (!version) throw new Error('chrome-extension/package.json has no version');
 
 const gplText = trimBody(readText(join(repoRoot, 'LICENSE')));
 const upstreamMitText = trimBody(readText(join(repoRoot, 'LICENSE-UPSTREAM-MIT')));
-const REPO_URL = 'https://github.com/andrewngcanton-gif/MCP-SuperAssistant-G';
+const REPO_URL = 'https://github.com/bigm0re/web-harness-ff';
 const tagUrl = `${REPO_URL}/tree/v${version}`;
 const buildGuideUrl = `${REPO_URL}/blob/v${version}/BUILD_FROM_SOURCE.md`;
 
@@ -272,10 +272,10 @@ const packageSection = pkg => {
 };
 
 const noticeParts = [
-  `MCP SuperAssistant G — Third-Party Notices`,
-  '==========================================',
+  `web-harness-ff — Third-Party Notices`,
+  '====================================',
   '',
-  `MCP SuperAssistant G v${version}`,
+  `web-harness-ff v${version}`,
   'License: GNU General Public License, version 3 or later (GPL-3.0-or-later)',
   '',
   'This extension is free software: you can redistribute it and/or modify it under the terms of',

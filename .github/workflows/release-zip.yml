@@ -51,12 +51,12 @@ jobs:
             LABEL="custom-${SHORT_SHA}"
           fi
           mkdir -p release-artifacts
-          CHROME_ZIP="mcp-superassistant-g-${LABEL}-chrome.zip"
+          CHROME_ZIP="web-harness-ff-${LABEL}-chrome.zip"
           (cd dist && zip -qr "../release-artifacts/${CHROME_ZIP}" .)
 
           pnpm build:firefox
-          FIREFOX_ZIP="mcp-superassistant-g-${LABEL}-firefox.zip"
-          FIREFOX_XPI="mcp-superassistant-g-${LABEL}-firefox.xpi"
+          FIREFOX_ZIP="web-harness-ff-${LABEL}-firefox.zip"
+          FIREFOX_XPI="web-harness-ff-${LABEL}-firefox.xpi"
           (cd dist && zip -qr "../release-artifacts/${FIREFOX_ZIP}" .)
           cp "release-artifacts/${FIREFOX_ZIP}" "release-artifacts/${FIREFOX_XPI}"
 
@@ -261,6 +261,6 @@ jobs:
           else
             gh release create "$TAG" "${FILES[@]}" \
               --repo "${GITHUB_REPOSITORY}" \
-              --title "MCP SuperAssistant G ${TAG}" \
+              --title "web-harness-ff ${TAG}" \
               --generate-notes
           fi

@@ -1,11 +1,11 @@
 {
   "extensionDescription": {
     "description": "Extension description",
-    "message": "MCP SuperAssistant G"
+    "message": "web-harness-ff"
   },
   "extensionName": {
     "description": "Extension name",
-    "message": "MCP SuperAssistant G"
+    "message": "web-harness-ff"
   },
   "toggleTheme": {
     "message": "테마 변경"
