@@ -2,6 +2,62 @@ import type { BaseStorage, StorageConfig, ValueOrUpdate } from './types.js';
 import { SessionAccessLevelEnum, StorageEnum } from './enums.js';
 
 /**
+ * Firefox MV2 binds `chrome.*` to callback-only stubs while `browser.*` exposes the
+ * Promise-returning WebExtensions APIs that MV3 code (`await chrome.storage.local.get(...)`,
+ * `chrome.tabs.sendMessage(...).catch(...)`, `chrome.alarms.get(...).then(...)`) expects.
+ * Bridging missing Promise returns from `globalThis.browser` onto `globalThis.chrome` keeps
+ * every extension context (background, content script, options) working in both Firefox MV2 and MV3.
+ */
+function installFirefoxChromePromiseBridge(): void {
+  const g = globalThis as Record<string, any>;
+  const b = g.browser;
+  const c = g.chrome;
+  if (!b || !c || b === c) return;
+
+  const wrapNamespace = (cNs: Record<string, any> | undefined, bNs: Record<string, any> | undefined, depth = 0) => {
+    if (!cNs || !bNs || typeof cNs !== 'object' || typeof bNs !== 'object' || depth > 2) return;
+    for (const key of Object.keys(bNs)) {
+      if (key === 'onMessage' || key.startsWith('on')) continue;
+      try {
+        const bVal = bNs[key];
+        const cVal = cNs[key];
+        if (typeof bVal === 'function' && typeof cVal === 'function') {
+          if ((cVal as any).__ffPromiseBridged) continue;
+          const wrapped = function (this: unknown, ...args: unknown[]) {
+            // If a callback function is passed as the last argument, use the original callback-style chrome.* API
+            if (args.length > 0 && typeof args[args.length - 1] === 'function') {
+              return cVal.apply(cNs, args);
+            }
+            // Otherwise delegate to the Promise-returning browser.* API
+            return bVal.apply(bNs, args);
+          };
+          (wrapped as any).__ffPromiseBridged = true;
+          cNs[key] = wrapped;
+        } else if (bVal && typeof bVal === 'object' && cVal && typeof cVal === 'object') {
+          wrapNamespace(cVal, bVal, depth + 1);
+        }
+      } catch {
+        // Ignore read-only properties
+      }
+    }
+  };
+
+  for (const ns of ['storage', 'tabs', 'alarms', 'permissions', 'windows', 'commands', 'management', 'scripting', 'runtime']) {
+    if (c[ns] && b[ns]) {
+      wrapNamespace(c[ns], b[ns], 0);
+    } else if (!c[ns] && b[ns]) {
+      try {
+        c[ns] = b[ns];
+      } catch {
+        // Ignore if non-configurable
+      }
+    }
+  }
+}
+
+installFirefoxChromePromiseBridge();
+
+/**
  * Chrome reference error while running `processTailwindFeatures` in tailwindcss.
  *  To avoid this, we need to check if the globalThis.chrome is available and add fallback logic.
  */

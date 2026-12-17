@@ -7,6 +7,60 @@ import type { I18nSnapshot, LanguagePreference, TranslationParams, UiLocale } fr
 
 export const UI_LANGUAGE_STORAGE_KEY = 'mcp-ui-language';
 
+/**
+ * Firefox MV2 binds `chrome.*` to callback-only stubs while `browser.*` exposes the
+ * Promise-returning WebExtensions APIs that MV3 code (`await chrome.storage.local.get(...)`,
+ * `await chrome.runtime.sendMessage(...)`, `chrome.tabs.sendMessage(...).catch(...)`) expects.
+ * Bridging missing Promise returns from `globalThis.browser` onto `globalThis.chrome` keeps
+ * every extension context (background, content script, options) working in both Firefox MV2 and MV3.
+ */
+function installFirefoxChromePromiseBridge(): void {
+  const g = globalThis as Record<string, any>;
+  const b = g.browser;
+  const c = g.chrome;
+  if (!b || !c || b === c) return;
+
+  const wrapNamespace = (cNs: Record<string, any> | undefined, bNs: Record<string, any> | undefined, depth = 0) => {
+    if (!cNs || !bNs || typeof cNs !== 'object' || typeof bNs !== 'object' || depth > 2) return;
+    for (const key of Object.keys(bNs)) {
+      if (key === 'onMessage' || key.startsWith('on')) continue;
+      try {
+        const bVal = bNs[key];
+        const cVal = cNs[key];
+        if (typeof bVal === 'function' && typeof cVal === 'function') {
+          if ((cVal as any).__ffPromiseBridged) continue;
+          const wrapped = function (this: unknown, ...args: unknown[]) {
+            if (args.length > 0 && typeof args[args.length - 1] === 'function') {
+              return cVal.apply(cNs, args);
+            }
+            return bVal.apply(bNs, args);
+          };
+          (wrapped as any).__ffPromiseBridged = true;
+          cNs[key] = wrapped;
+        } else if (bVal && typeof bVal === 'object' && cVal && typeof cVal === 'object') {
+          wrapNamespace(cVal, bVal, depth + 1);
+        }
+      } catch {
+        // Ignore non-writable properties
+      }
+    }
+  };
+
+  for (const ns of ['storage', 'tabs', 'alarms', 'permissions', 'windows', 'commands', 'management', 'scripting', 'runtime']) {
+    if (c[ns] && b[ns]) {
+      wrapNamespace(c[ns], b[ns], 0);
+    } else if (!c[ns] && b[ns]) {
+      try {
+        c[ns] = b[ns];
+      } catch {
+        // Ignore non-configurable properties
+      }
+    }
+  }
+}
+
+installFirefoxChromePromiseBridge();
+
 const CATALOGS: Record<UiLocale, Record<MessageKey, string>> = {
   en,
   'zh-CN': zhCN,

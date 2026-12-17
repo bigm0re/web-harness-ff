@@ -6,6 +6,7 @@
  */
 
 import './tailwind-input.css';
+import '@extension/storage';
 import { logMessage } from '@src/utils/helpers';
 import { mcpClient } from './core/mcp-client';
 import { eventBus } from './events/event-bus';

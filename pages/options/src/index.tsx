@@ -1,4 +1,5 @@
 import './index.css';
+import '@extension/storage';
 import { createRoot } from 'react-dom/client';
 import Options from '@src/Options';
 import Grant from '@src/Grant';
