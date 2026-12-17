@@ -1,4 +1,4 @@
-name: Verify on macOS & Ubuntu & Package Release Zip
+name: Verify & Package Release Zip (.zip / .xpi)
 
 on:
   pull_request:
@@ -10,8 +10,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  macos-verify:
-    runs-on: macos-latest
+  ubuntu-verify:
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build production extension bundle
+      - name: Build production Chrome extension bundle
         run: pnpm build
 
       - name: Type-check
@@ -38,7 +38,40 @@ jobs:
       - name: Run unit tests
         run: pnpm test:unit
 
-      - name: Run DOM integration tests in macOS Chrome
+      - name: Install Linux x86_64 Chrome for Testing
+        shell: bash
+        run: |
+          set -euo pipefail
+          CFT_DIR="${RUNNER_TEMP}/chrome-for-testing"
+          mkdir -p "$CFT_DIR"
+          CFT_URL="$(python3 - <<'PY'
+          import json, urllib.request
+          url = 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json'
+          with urllib.request.urlopen(url, timeout=30) as resp:
+              data = json.load(resp)
+          chrome_downloads = data['channels']['Stable']['downloads']['chrome']
+          linux64 = next(item['url'] for item in chrome_downloads if item['platform'] == 'linux64')
+          print(linux64)
+          PY
+          )"
+          echo "Downloading Chrome for Testing (linux64): ${CFT_URL}"
+          curl -fsSL "$CFT_URL" -o "${CFT_DIR}/chrome-linux64.zip"
+          unzip -q "${CFT_DIR}/chrome-linux64.zip" -d "$CFT_DIR"
+          CHROME_BIN="${CFT_DIR}/chrome-linux64/chrome"
+          chmod +x "$CHROME_BIN"
+          CHROME_VER="$("$CHROME_BIN" --version)"
+          OS_DESC="$(lsb_release -ds 2>/dev/null || uname -sr) ($(uname -m))"
+          echo "Runner OS                 : ${OS_DESC}"
+          echo "Chrome for Testing binary : ${CHROME_BIN}"
+          echo "Chrome for Testing version: ${CHROME_VER}"
+          echo "CHROME_PATH=${CHROME_BIN}" >> "$GITHUB_ENV"
+          echo "CHROME_VERSION=${CHROME_VER}" >> "$GITHUB_ENV"
+          echo "RUNNER_OS_DESC=${OS_DESC}" >> "$GITHUB_ENV"
+
+      - name: Run DOM integration tests in Ubuntu Chrome for Testing
+        env:
+          CHROME_PATH: ${{ env.CHROME_PATH }}
+          CHROME_NO_SANDBOX: '1'
         run: pnpm test:dom
 
       - name: Determine release label and package cross-platform Chrome & Firefox bundles
@@ -122,85 +155,6 @@ jobs:
           print('archive license & manifest inspection passed')
           PY
 
-      - name: Upload extension release artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: extension-release-packages
-          path: |
-            release-artifacts/*.zip
-            release-artifacts/*.xpi
-
-  ubuntu-verify:
-    needs: macos-verify
-    runs-on: ubuntu-24.04
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build production extension bundle
-        run: pnpm build
-
-      - name: Type-check
-        run: pnpm type-check
-
-      - name: Run unit tests
-        run: pnpm test:unit
-
-      - name: Install Linux x86_64 Chrome for Testing
-        shell: bash
-        run: |
-          set -euo pipefail
-          CFT_DIR="${RUNNER_TEMP}/chrome-for-testing"
-          mkdir -p "$CFT_DIR"
-          CFT_URL="$(python3 - <<'PY'
-          import json, urllib.request
-          url = 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json'
-          with urllib.request.urlopen(url, timeout=30) as resp:
-              data = json.load(resp)
-          chrome_downloads = data['channels']['Stable']['downloads']['chrome']
-          linux64 = next(item['url'] for item in chrome_downloads if item['platform'] == 'linux64')
-          print(linux64)
-          PY
-          )"
-          echo "Downloading Chrome for Testing (linux64): ${CFT_URL}"
-          curl -fsSL "$CFT_URL" -o "${CFT_DIR}/chrome-linux64.zip"
-          unzip -q "${CFT_DIR}/chrome-linux64.zip" -d "$CFT_DIR"
-          CHROME_BIN="${CFT_DIR}/chrome-linux64/chrome"
-          chmod +x "$CHROME_BIN"
-          CHROME_VER="$("$CHROME_BIN" --version)"
-          OS_DESC="$(lsb_release -ds 2>/dev/null || uname -sr) ($(uname -m))"
-          echo "Runner OS                 : ${OS_DESC}"
-          echo "Chrome for Testing binary : ${CHROME_BIN}"
-          echo "Chrome for Testing version: ${CHROME_VER}"
-          echo "CHROME_PATH=${CHROME_BIN}" >> "$GITHUB_ENV"
-          echo "CHROME_VERSION=${CHROME_VER}" >> "$GITHUB_ENV"
-          echo "RUNNER_OS_DESC=${OS_DESC}" >> "$GITHUB_ENV"
-
-      - name: Run DOM integration tests in Ubuntu Chrome for Testing
-        env:
-          CHROME_PATH: ${{ env.CHROME_PATH }}
-          CHROME_NO_SANDBOX: '1'
-        run: pnpm test:dom
-
-      - name: Download packaged extension artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: extension-release-packages
-          path: release-artifacts
-
       - name: Verify packaged Chrome extension zip with local SSE MCP server
         shell: bash
         env:
@@ -220,16 +174,23 @@ jobs:
           echo "ZIP SHA-256  : ${ZIP_SHA256}"
           pnpm test:linux-extension -- --zip "$ZIP_FILE" --chrome "$CHROME_PATH"
           {
-            printf '### Ubuntu Chrome Extension Verification\n'
+            printf '### Ubuntu Chrome & Firefox Extension Verification\n'
             printf -- '- **Runner OS**: `%s`\n' "${RUNNER_OS_DESC}"
             printf -- '- **Browser**: `%s`\n' "${CHROME_VERSION}"
-            printf -- '- **Artifact**: `%s`\n' "$(basename "$ZIP_FILE")"
+            printf -- '- **Chrome Artifact**: `%s`\n' "$(basename "$ZIP_FILE")"
             printf -- '- **ZIP SHA-256**: `%s`\n' "${ZIP_SHA256}"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Upload extension release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-release-packages
+          path: |
+            release-artifacts/*.zip
+            release-artifacts/*.xpi
+
   publish-release:
     needs:
-      - macos-verify
       - ubuntu-verify
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
