@@ -169,7 +169,11 @@ const ServerStatus: React.FC<ServerStatusProps> = ({ status: initialStatus }) =>
       return;
     }
 
-    if (hasBackgroundError) {
+    if (status === 'connected' && hasBackgroundError) {
+      setHasBackgroundError(false);
+    }
+
+    if (hasBackgroundError && status !== 'connected') {
       setStatusMsg({ key: 'server.msgBackgroundUnavailable' });
     } else {
       switch (status) {

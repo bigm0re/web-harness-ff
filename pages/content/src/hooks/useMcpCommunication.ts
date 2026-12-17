@@ -27,8 +27,9 @@ export const useMcpCommunication = () => {
   const { isToolEnabled, isLoadingEnablement } = useToolEnablement();
   const toolActions = useToolStore();
 
-  // Local state for operation tracking
-  const [isInitialized, setIsInitialized] = useState(false);
+  // Local state for operation tracking — initialize synchronously so first-render mount
+  // effects in ServerStatus do not trip on !isInitialized and set hasBackgroundError=true.
+  const [isInitialized, setIsInitialized] = useState(() => mcpClient.isReady());
   const [initializationError, setInitializationError] = useState<string | null>(null);
   const [lastOperationTime, setLastOperationTime] = useState<number>(0);
 
@@ -52,8 +53,10 @@ export const useMcpCommunication = () => {
       }
     };
 
-    initializeCommunication();
-  }, []);
+    if (!isInitialized) {
+      initializeCommunication();
+    }
+  }, [isInitialized]);
 
   /* ---------------------------------------------------------------------- */
   /* Enhanced operation wrappers with validation and error handling        */
